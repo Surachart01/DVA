@@ -91,9 +91,12 @@ def evaluate(code,namespace,week,i):
   data={'text/plain':clean_repr(value)}
   if isinstance(value,pd.DataFrame):
    data['text/html']=value._repr_html_();small=value.head(10)
-   columns=['ลำดับแถว']+[str(c) for c in value.columns]
+   # A grouped or pivoted table keeps its group labels in a named index; show that name instead of "row number".
+   group_name=value.index.name if isinstance(value.index.name,str) else None
+   columns=[group_name or 'ลำดับแถว']+[str(c) for c in value.columns]
    rows=[[scalar(r[0]),*[scalar(x) for x in r[1:]]] for r in small.itertuples(index=True,name=None)]
-   preview={'kind':'table','title':'ผลลัพธ์จากการรันคำสั่ง','columns':columns,'rows':rows,'note':f'ตารางข้อมูลมีทั้งหมด {len(value)} แถว {len(value.columns)} คอลัมน์'+(' (แสดงตัวอย่าง 10 แถวแรก)' if len(value)>10 else '')+' · ลำดับแถวด้านซ้ายสุดสร้างโดยโปรแกรม ไม่ใช่คอลัมน์ในไฟล์ข้อมูล'}
+   left_note=f' · คอลัมน์ {group_name} ด้านซ้ายสุดคือกลุ่มที่ใช้สรุปข้อมูล' if group_name else ' · ลำดับแถวด้านซ้ายสุดสร้างโดยโปรแกรม ไม่ใช่คอลัมน์ในไฟล์ข้อมูล'
+   preview={'kind':'table','title':'ผลลัพธ์จากการรันคำสั่ง','columns':columns,'rows':rows,'note':f'ตารางข้อมูลมีทั้งหมด {len(value)} แถว {len(value.columns)} คอลัมน์'+(' (แสดงตัวอย่าง 10 แถวแรก)' if len(value)>10 else '')+left_note}
   else:
    display=value.to_string(max_rows=14) if isinstance(value,pd.Series) else clean_repr(value)
    preview={'kind':'text','title':'ผลลัพธ์จากการรันคำสั่ง','text':display}
@@ -356,7 +359,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
   ]
  if spec.get('summary'):summary.update(title=spec['summary']['title'],items=spec['summary']['items'])
  slides.append(summary)
- for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**mod(x)))
+ for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x)))
  if spec.get('modules'):
   old['modules']=spec['modules']
   for day in (0,1):
@@ -365,7 +368,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
    cur=ids[0]
    for sl in slides:
     if day not in sl.get('teachingDays',[]):continue
-    if sl is summary and len(ids)>1:sl['module']=ids[-1]
+    if sl is summary and len(ids)>1:sl['module']=spec.get('summary',{}).get('module') or ids[-1]
     if sl.get('module'):cur=sl['module']
     else:sl['module']=cur
  else:old.pop('modules',None)

@@ -4,11 +4,20 @@ import { teachingDeck } from './teachingDeck';
 import { sessionsFor } from './teachingSessions';
 import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4ThursdayAssignmentDemo } from './W4ThursdayGameModule';
 
-// Limit the current classroom view while retaining the complete course source.
-const visibleLesson = {week:5, day:1};
-// Session opened first when the page loads (week 5 catch-up starts on the Monday slides).
-const startLesson = {week:5, day:0};
-const unitNames={1:'พื้นฐานและการปฐมนิเทศรายวิชา',2:'การนำเข้าข้อมูลและการจัดเตรียมข้อมูล',3:'การทำความสะอาดข้อมูลขั้นประยุกต์'};
+// Limit the classroom view while retaining the complete course source.
+// Each entry applies from its date (viewer's local date) until the next entry:
+// `visible` is the last week/day shown in the menu, `start` is the session opened on load.
+// Preview another date locally with: VITE_PREVIEW_DATE=2026-11-30 npm run dev
+const lessonSchedule = [
+ {from:'2026-11-25', visible:{week:6, day:0}, start:{week:6, day:0}}, // Thu 26 Nov: week 6 Monday steps 1–12
+ {from:'2026-11-27', visible:{week:7, day:1}, start:{week:6, day:1}}, // Mon 30 Nov: week 6 steps 13–19, then week 7 steps 14–20
+];
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const lessonToday = import.meta.env.VITE_PREVIEW_DATE || localDate();
+const currentLesson = [...lessonSchedule].reverse().find(e=>e.from<=lessonToday) ?? lessonSchedule[0];
+const visibleLesson = currentLesson.visible;
+const startLesson = currentLesson.start;
+const unitNames={1:'พื้นฐานและการปฐมนิเทศรายวิชา',2:'การนำเข้าข้อมูลและการจัดเตรียมข้อมูล',3:'การทำความสะอาดข้อมูลขั้นประยุกต์',4:'แบบจำลองข้อมูล (Data Model)',5:'การสร้างภาพข้อมูล (Visualization)',6:'การเล่าเรื่องด้วยข้อมูลและการนำเสนอ (Data Storytelling)',7:'โครงงานบูรณาการ',8:'การสอบและประเมินผล'};
 const healthRows=[{id:'S01',age:20,gpa:3.2},{id:'S02',age:19,gpa:null},{id:'S03',age:150,gpa:4.75},{id:'S04',age:null,gpa:2.8},{id:'S05',age:21,gpa:3.5},{id:'S05',age:21,gpa:3.5}];
 function QualityDemo(){
  const[check,setCheck]=useState('all');
@@ -951,14 +960,31 @@ function buildSessionModules(slides,weekNum,dayNum,weekData){
    return {...m,indices,firstIndex:indices[0]??0};
   }).filter(m=>m.indices.length>0);
  }
+ if(weekNum===1&&dayNum===0){
+  return [
+   {id:'overview',label:'ส่วนที่ 1: แนะนำรายวิชาและจุดประสงค์รายวิชา',sub:'ความสำคัญ จุดประสงค์ และสมรรถนะรายวิชา',match:(i)=>i<=2},
+   {id:'pipeline',label:'ส่วนที่ 2: กระบวนการวิเคราะห์ข้อมูล 4 ขั้นตอน',sub:'การนำเข้าข้อมูล การจัดเตรียมข้อมูล การวิเคราะห์ และการนำเสนอ',match:(i)=>i>=3&&i<=7},
+   {id:'tools',label:'ส่วนที่ 3: เครื่องมือที่ใช้และการเริ่มต้นใช้งาน',sub:'การใช้งานโปรแกรม Google Colab ภาษา Python และไลบรารี pandas',match:(i)=>i>=8}
+  ].map(m=>{
+   const indices=slides.map((s,i)=>m.match(i,s)?i:-1).filter(i=>i!==-1);
+   return {...m,indices,firstIndex:indices[0]??0};
+  }).filter(m=>m.indices.length>0);
+ }
+ // Any other day without its own section list: group by page type, so a week never shows another week's section names.
+ const isStep=s=>s.type==='guided'||s.type==='guided-check';
+ const stepIdx=slides.flatMap((s,i)=>isStep(s)?[i]:[]);
+ if(!stepIdx.length)return [{id:'all',label:'ส่วนที่ 1: เนื้อหาประจำคาบ',sub:`${slides.length} หน้า`,indices:slides.map((_,i)=>i),firstIndex:0}];
+ const first=stepIdx[0],last=stepIdx[stepIdx.length-1];
+ const nums=slides.filter(s=>s.type==='guided'&&Number.isFinite(s.step)).map(s=>s.step);
+ const range=nums.length?` (ขั้นตอนที่ ${Math.min(...nums)}–${Math.max(...nums)})`:'';
  return [
-  {id:'overview',label:'ส่วนที่ 1: แนะนำรายวิชาและจุดประสงค์รายวิชา',sub:'ความสำคัญ จุดประสงค์ และสมรรถนะรายวิชา',match:(i)=>i<=2},
-  {id:'pipeline',label:'ส่วนที่ 2: กระบวนการวิเคราะห์ข้อมูล 4 ขั้นตอน',sub:'การนำเข้าข้อมูล การจัดเตรียมข้อมูล การวิเคราะห์ และการนำเสนอ',match:(i)=>i>=3&&i<=7},
-  {id:'tools',label:'ส่วนที่ 3: เครื่องมือที่ใช้และการเริ่มต้นใช้งาน',sub:'การใช้งานโปรแกรม Google Colab ภาษา Python และไลบรารี pandas',match:(i)=>i>=8}
+  {id:'prep',title:'ภาพรวมและเตรียมความพร้อม',sub:'จุดประสงค์ · เตรียมไฟล์ · หลักการสำคัญ',match:i=>i<first},
+  {id:'practice',title:'ฝึกปฏิบัติเขียนคำสั่ง'+range,sub:'เขียนคำสั่งและตรวจสอบผลลัพธ์ทีละขั้นตอน',match:i=>i>=first&&i<=last},
+  {id:'wrap',title:'สรุปบทเรียน',sub:'ทบทวนสิ่งที่ได้ปฏิบัติและตอบคำถามทบทวน',match:i=>i>last}
  ].map(m=>{
   const indices=slides.map((s,i)=>m.match(i,s)?i:-1).filter(i=>i!==-1);
   return {...m,indices,firstIndex:indices[0]??0};
- }).filter(m=>m.indices.length>0);
+ }).filter(m=>m.indices.length>0).map((m,n)=>({...m,label:`ส่วนที่ ${n+1}: ${m.title}`}));
 }
 export default function App(){
  const[weekIndex,setWeekIndex]=useState(()=>teachingDeck.findIndex(w=>w.week===startLesson.week));const[day,setDay]=useState(startLesson.day);const[index,setIndex]=useState(0);const[sidebar,setSidebar]=useState(false);const[full,setFull]=useState(false);const[notice,setNotice]=useState('');
