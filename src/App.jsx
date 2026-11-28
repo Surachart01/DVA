@@ -764,6 +764,9 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
  const isDone=Boolean(doneMap?.[stepKey]);
  useEffect(()=>setActivePart(0),[writeSlide.id]);
  useEffect(()=>setPartsOpen(!projecting),[projecting,writeSlide.id]);
+ // Steps with a "think" prompt hide the command until the instructor reveals it, so learners plan first.
+ const[revealed,setRevealed]=useState(!writeSlide.think);
+ useEffect(()=>setRevealed(!writeSlide.think),[writeSlide.id]);
  const markedPart=partsOpen?writeSlide.parts?.[activePart]?.token:null;
  const stepTitle=writeSlide.title?.match(/^ขั้นตอนที่\s*(\d+)\s*:\s*(.+)$/);
  return <>
@@ -784,6 +787,12 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
     <div className="studio-workspace">
      <div className="studio-main-col">
       {writeSlide.decisionRule&&<aside className="decision-rule"><strong>เงื่อนไขก่อนใช้คำสั่ง</strong><p>{writeSlide.decisionRule}</p></aside>}
+      {writeSlide.think&&<aside className={'think-first'+(revealed?' is-revealed':'')}>
+       <strong><Lightbulb size={18} aria-hidden="true"/> คิดก่อนเขียนคำสั่ง</strong>
+       <p>{writeSlide.think}</p>
+       {!revealed&&<button type="button" className="primary-switch-btn" onClick={()=>setRevealed(true)}><Code2 size={18}/> แสดงคำสั่ง</button>}
+      </aside>}
+      {revealed&&<>
       <Code code={writeSlide.code} mark={markedPart}/>
       <div className="studio-instruction-banner">
        <div><Keyboard size={18} aria-hidden="true"/><span><strong>การปฏิบัติ:</strong> {writeSlide.instruction}</span></div>
@@ -808,12 +817,13 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
         )}
        </details>
       )}
+      </>}
      </div>
      <div className="studio-side-col">
-      <details className="studio-card meaning-card" open={projecting?undefined:true}>
+      {revealed?<details className="studio-card meaning-card" open={projecting?undefined:true}>
        <summary><Lightbulb size={18} aria-hidden="true"/> ความหมายของคำสั่ง</summary>
        <p>{writeSlide.meaning}</p>
-      </details>
+      </details>:<div className="studio-card think-side"><p>ให้ผู้เรียนเขียนแผนเป็นข้อความหรือลองพิมพ์คำสั่งเองใน Colab ก่อน จากนั้นผู้สอนจึงกดปุ่ม แสดงคำสั่ง เพื่อเปรียบเทียบ</p></div>}
       {checkSlide&&(
        <div className="studio-next-prompt">
         <p>เมื่อพิมพ์คำสั่งและกด {withKeys('Shift + Enter')} ใน Google Colab แล้ว คลิกปุ่มด้านล่างเพื่อตรวจสอบผลลัพธ์</p>

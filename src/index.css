@@ -604,3 +604,5 @@ h1{font-size:clamp(2rem,2.9vw,3rem);line-height:1.3;letter-spacing:-.012em;margi
 body,.teaching-app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .teaching-app input,.teaching-app textarea,.teaching-app [contenteditable="true"]{-webkit-user-select:text;user-select:text}
 .teaching-app img,.teaching-app svg,.teaching-app a{-webkit-user-drag:none}
+
+.think-first{border:1px solid #c9d8f0;background:#f3f7fd;border-radius:14px;padding:18px 20px;margin-bottom:16px}.think-first strong{display:flex;align-items:center;gap:8px;color:#2f4f86;font-size:1.05rem}.think-first p{margin:8px 0 0;font-size:1.12rem;line-height:1.7;color:var(--ink);max-width:75ch}.think-first .primary-switch-btn{width:auto;margin-top:14px}.think-first.is-revealed{padding:12px 16px}.think-first.is-revealed p{font-size:.98rem;color:var(--body-ink)}.think-side p{margin:0;color:var(--muted);line-height:1.6}

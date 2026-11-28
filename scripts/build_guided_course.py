@@ -307,6 +307,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
       'code':s['code'],'output':preview,'expected':s['interpretation'],'interpretation':s['interpretation'],'mistake':s['mistake'],'checkpoint':s['checkpoint'],
       'speakerNotes':'เปรียบเทียบผลจากไฟล์เดียวกัน ให้ผู้เรียนอธิบายความหมายโดยใช้หน่วยและข้อจำกัด ตรวจและช่วยแก้ก่อนดำเนินการต่อ'}
     if links:check['downloads']=links
+    if s.get('think'):write['think']=s['think']
     if s.get('module'):write['module']=check['module']=s['module']
     slides.extend([write,check])
     description=f'## ขั้นตอนที่ {step_num}: {s["title"]}\n\n{s["meaning"]}\n\n```python\n{s["code"]}\n```\n\n'+''.join(f'- `{p["token"]}`: {p["meaning"]}\n' for p in s['parts'])+'\nพิมพ์คำสั่งและกดปุ่ม Shift + Enter เพื่อรันคำสั่งและตรวจสอบผลลัพธ์\n'
