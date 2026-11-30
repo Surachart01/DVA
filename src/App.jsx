@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Menu, ChevronLeft, ChevronRight, Maximize, Minimize, Download, X, RotateCcw, BookOpen, FlaskConical, FileText, ArrowRight, Copy, Check, CheckCircle2, Circle, Code2, Eye, Sparkles, Compass, TriangleAlert, CircleHelp, Lightbulb, Keyboard } from 'lucide-react';
 import { teachingDeck } from './teachingDeck';
 import { sessionsFor } from './teachingSessions';
@@ -40,6 +40,31 @@ function ForecastDemo(){
  return <section className="demo"><p className="demo-caption">ยอดขายสมมติ 10 วันที่มีข้อมูล · หน้าต่าง {window} รายการ</p><div className="choice-row">{[3,5].map(n=><button key={n} className={window===n?'selected':''} onClick={()=>setWindow(n)} aria-pressed={window===n}>{n} รายการล่าสุด</button>)}</div><svg className="trend-chart" viewBox="0 0 610 290" role="img" aria-label={`กราฟยอดขายและค่าเฉลี่ยเคลื่อนที่ ${window} รายการ`}><line x1="30" y1="265" x2="590" y2="265" stroke="#cbd5e1"/><polyline points={path} fill="none" stroke="#8c9bac" strokeWidth="2"/><polyline points={trend} fill="none" stroke="#0284a8" strokeWidth="4"/>{values.map((v,i)=><g key={i}><circle cx={30+i*60} cy={260-v*.55} r="4" fill="#8c9bac"/><text x={30+i*60} y="285" textAnchor="middle" fontSize="11" fill="#536375">{i+1}</text></g>)}</svg><p className="chart-legend">เส้นเทา = ยอดจริงในตัวอย่าง · เส้นฟ้า = ค่าเฉลี่ยเคลื่อนที่</p><p className="demo-result">ค่าฐานสำหรับรายการถัดไป: {avg.at(-1).toFixed(1)} บาท</p><p className="fine-print">ค่าเฉลี่ยนี้ช่วยดูแนวโน้มและเป็น baseline ต้องตรวจวันขาดและทดสอบกับข้อมูลย้อนหลัง ไม่ใช่คำรับรองอนาคต</p></section>;
 }
 function ChartDemo(){const[question,setQuestion]=useState('compare');const m={compare:['เปรียบเทียบยอดจำหน่ายแต่ละรายการ','กราฟแท่ง','ความยาวของแท่งกราฟช่วยเปรียบเทียบปริมาณได้อย่างชัดเจน'],trend:['วิเคราะห์แนวโน้มยอดจำหน่ายตามลำดับเวลา','กราฟเส้น','แสดงลำดับเวลาและทิศทางการเปลี่ยนแปลงของข้อมูลได้อย่างต่อเนื่อง'],relation:['วิเคราะห์ความสัมพันธ์ระหว่างราคาและจำนวนที่จำหน่าย','กราฟกระจาย','แสดงความสัมพันธ์ของตัวแปรเชิงปริมาณสองตัวแปร โดยไม่สรุปความเป็นเหตุเป็นผลโดยตรง']};return <section className="demo"><p className="demo-caption">เลือกประเด็นคำถามและพิจารณาเหตุผลก่อนเลือกประเภทแผนภูมิ</p><div className="choice-row">{Object.entries(m).map(([key,v])=><button key={key} className={question===key?'selected':''} onClick={()=>setQuestion(key)} aria-pressed={question===key}>{v[0]}</button>)}</div><h3 className="chart-answer">{m[question][1]}</h3><p>{m[question][2]}</p></section>}
+function MiniTable({t}){
+ const newCols=t.newCols||[];const marks=t.marks||{};const cellMarks=t.cellMarks||{};
+ return <figure className={'tm-table'+(t.tone?' tm-'+t.tone:'')}>
+  <figcaption>{t.name}{t.note&&<small>{t.note}</small>}</figcaption>
+  {t.value!==undefined?<div className="tm-value">{t.value}</div>:<table><thead><tr>{t.cols.map((c,ci)=><th key={c} className={(newCols.includes(c)?'tm-new ':'')+((t.focus||[]).includes(c)?'tm-focus':'')}>{c}</th>)}</tr></thead>
+  <tbody>{t.rows.map((r,ri)=><tr key={ri} className={marks[ri]?'tm-row-'+marks[ri]:''} style={{'--i':ri}}>{r.map((v,ci)=>{const c=t.cols[ci];const cm=cellMarks[ri+':'+ci];return <td key={ci} className={(newCols.includes(c)?'tm-new ':'')+((t.focus||[]).includes(c)?'tm-focus ':'')+(cm?'tm-cell-'+cm:'')}>{v}</td>})}</tr>)}</tbody></table>}
+ </figure>
+}
+function TableMotion({config,revealed}){
+ const[active,setActive]=useState(0);const[playing,setPlaying]=useState(false);
+ const steps=config.steps;const cur=steps[active];const locked=cur.afterReveal&&!revealed;
+ useEffect(()=>{setActive(0);setPlaying(false)},[config]);
+ useEffect(()=>{if(!playing)return;if(active>=steps.length-1||(steps[active+1]?.afterReveal&&!revealed)){setPlaying(false);return}const t=setTimeout(()=>setActive(a=>a+1),2600);return()=>clearTimeout(t)},[playing,active,steps,revealed]);
+ return <section className="table-motion" aria-label={config.label}>
+  <div className="tm-head"><strong><Sparkles size={17} aria-hidden="true"/> {config.label||'ภาพจำลองการทำงานของขั้นตอนนี้'}</strong>
+   <button type="button" onClick={()=>{if(active>=steps.length-1||(steps[active+1]?.afterReveal&&!revealed))setActive(0);setPlaying(true)}} disabled={playing}>{playing?'กำลังแสดง…':'▶ เล่นภาพจำลอง'}</button></div>
+  <div className="tm-stages">{steps.map((s,i)=>{const l=s.afterReveal&&!revealed;return <button key={i} type="button" className={(i===active?'active ':'')+(l?'is-locked':'')} aria-current={i===active?'step':undefined} onClick={()=>{setPlaying(false);setActive(i)}}><span>{i+1}</span>{l?'แสดงหลังกดแสดงคำสั่ง':s.title}</button>})}</div>
+  <div className="tm-scene" key={active} aria-live="polite">
+   {locked?<p className="tm-locked">ขั้นนี้แสดงผลของคำสั่ง ให้ผู้เรียนคิดคำตอบก่อน แล้วผู้สอนจึงกดปุ่ม แสดงคำสั่ง</p>:<>
+    <div className="tm-tables">{cur.tables.map((t,i)=><React.Fragment key={i}>{i>0&&cur.ops?.[i-1]&&<div className="tm-op">{cur.ops[i-1]}</div>}<MiniTable t={t}/></React.Fragment>)}</div>
+    {cur.caption&&<p className="tm-caption">{cur.caption}</p>}
+   </>}
+  </div>
+ </section>
+}
 function StepMotion({config}){
  const[active,setActive]=useState(0);const steps=config.steps;const current=steps[active];
  useEffect(()=>setActive(0),[config]);
@@ -793,6 +818,7 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
        <p>{writeSlide.think}</p>
        {!revealed&&<button type="button" className="primary-switch-btn" onClick={()=>setRevealed(true)}><Code2 size={18}/> แสดงคำสั่ง</button>}
       </aside>}
+      {writeSlide.motion&&<TableMotion config={writeSlide.motion} revealed={revealed}/>}
       {revealed&&<>
       <Code code={writeSlide.code} mark={markedPart}/>
       <div className="studio-instruction-banner">
