@@ -790,8 +790,8 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
  useEffect(()=>setActivePart(0),[writeSlide.id]);
  useEffect(()=>setPartsOpen(!projecting),[projecting,writeSlide.id]);
  // Steps with a "think" prompt hide the command until the instructor reveals it, so learners plan first.
- const[revealed,setRevealed]=useState(!writeSlide.think);
- useEffect(()=>setRevealed(!writeSlide.think),[writeSlide.id]);
+ const revealed=true;
+ 
  const markedPart=partsOpen?writeSlide.parts?.[activePart]?.token:null;
  const stepTitle=writeSlide.title?.match(/^ขั้นตอนที่\s*(\d+(?:–\d+)?)\s*:\s*(.+)$/);
  return <>
@@ -812,11 +812,6 @@ function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone
     <div className="studio-workspace">
      <div className="studio-main-col">
       {writeSlide.decisionRule&&<aside className="decision-rule"><strong>เงื่อนไขก่อนใช้คำสั่ง</strong><p>{writeSlide.decisionRule}</p></aside>}
-      {writeSlide.think&&<aside className={'think-first'+(revealed?' is-revealed':'')}>
-       <strong><Lightbulb size={18} aria-hidden="true"/> คิดก่อนเขียนคำสั่ง</strong>
-       <p>{writeSlide.think}</p>
-       {!revealed&&<button type="button" className="primary-switch-btn" onClick={()=>setRevealed(true)}><Code2 size={18}/> แสดงคำสั่ง</button>}
-      </aside>}
       {writeSlide.motion&&<TableMotion config={writeSlide.motion} revealed={revealed}/>}
       {revealed&&<>
       <Code code={writeSlide.code} mark={markedPart}/>
