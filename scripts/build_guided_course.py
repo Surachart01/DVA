@@ -296,14 +296,16 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
      copy_name=f'{tag}_{f}' if not f.startswith(tag) else f
      shutil.copy2(workdir/f,examples/copy_name)
      # Result files are answers: keep them for the teacher, never link them on the learner web.
+    # Optional: a step can stand for several review steps (stepLabel '1–5'); the covered steps set skipSlide and get no pages.
+    if s.get('skipSlide'):continue
     step_num=(i-10) if (week==2 and s['day']==1) else i
     identifier=f'w{week}-write-{i}'
-    write={'id':identifier,'type':'guided','flow':'write-then-check','step':step_num,'title':f'ขั้นตอนที่ {step_num}: {s["title"]}','teachingDays':[s['day']],
+    write={'id':identifier,'type':'guided','flow':'write-then-check','step':step_num,'title':f'ขั้นตอนที่ {s.get("stepLabel",step_num)}: {s["title"]}','teachingDays':[s['day']],
       'instruction':'ให้ผู้เรียนพิมพ์คำสั่งภาษา Python ด้านล่างลงในเซลล์ของโปรแกรม Google Colab และรันคำสั่งเพื่อตรวจสอบผลลัพธ์','code':s['code'],'meaning':s['meaning'],'parts':s['parts'],'decisionRule':s.get('decisionRule'),
       'teacherAction':'อธิบายความหมายของคำสั่งในแต่ละส่วน จากนั้นเขียนคำสั่งและรันผลลัพธ์ไปพร้อมกับผู้เรียน',
       'studentAction':'พิมพ์คำสั่งลงในเซลล์โค้ดและรันคำสั่งเพื่อตรวจสอบผลลัพธ์ด้วยตนเอง','run':'วิธีรันคำสั่ง: กดปุ่ม Shift + Enter',
       'speakerNotes':'อธิบายส่วนประกอบของคำสั่งทีละส่วน ให้ผู้เรียนพิมพ์คำสั่งและตรวจผลลัพธ์ก่อนเริ่มขั้นตอนถัดไป'}
-    check={'id':identifier+'-result','type':'guided-check','step':step_num,'title':f'ขั้นตอนที่ {step_num}: ผลลัพธ์จากการรันคำสั่งและคำอธิบาย','teachingDays':[s['day']],
+    check={'id':identifier+'-result','type':'guided-check','step':step_num,'title':f'ขั้นตอนที่ {s.get("stepLabel",step_num)}: ผลลัพธ์จากการรันคำสั่งและคำอธิบาย','teachingDays':[s['day']],
       'code':s['code'],'output':preview,'expected':s['interpretation'],'interpretation':s['interpretation'],'mistake':s['mistake'],'checkpoint':s['checkpoint'],
       'speakerNotes':'เปรียบเทียบผลจากไฟล์เดียวกัน ให้ผู้เรียนอธิบายความหมายโดยใช้หน่วยและข้อจำกัด ตรวจและช่วยแก้ก่อนดำเนินการต่อ'}
     if links:check['downloads']=links
