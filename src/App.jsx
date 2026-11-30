@@ -9,9 +9,8 @@ import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4Thursday
 // `visible` is the last week/day shown in the menu, `start` is the session opened on load.
 // Preview another date locally with: VITE_PREVIEW_DATE=2026-11-30 npm run dev
 const lessonSchedule = [
- {from:'2026-11-25', visible:{week:6, day:0}, start:{week:6, day:0}}, // Mon 30 Nov: week 6 Monday steps 1–12 (week 6 not taught on 26 Nov)
- {from:'2026-12-01', visible:{week:6, day:1}, start:{week:6, day:1}}, // Thu 3 Dec: week 6 Thursday steps 13–19
- {from:'2026-12-04', visible:{week:7, day:1}, start:{week:7, day:0}}, // Mon 7 Dec onward: week 7
+ {from:'2026-11-25', visible:{week:6, day:1}, start:{week:6, day:0}}, // Mon 30 Nov: all of week 6 (steps 1–19) in one 180-minute class
+ {from:'2026-12-01', visible:{week:7, day:1}, start:{week:7, day:0}}, // Thu 3 Dec onward: week 7
 ];
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const lessonToday = import.meta.env.VITE_PREVIEW_DATE || localDate();
