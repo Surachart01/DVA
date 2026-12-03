@@ -618,3 +618,5 @@ body,.teaching-app{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 .tm-caption{margin:12px 0 0;font-size:.95rem;color:var(--ink)}.tm-locked{margin:0;padding:26px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:8px}
 @keyframes tm-row{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes tm-pop{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.tm-scene,.tm-table tbody tr,.tm-table .tm-new{animation:none}}
+
+.lesson-chart{display:block;max-width:100%;max-height:560px;height:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;background:#fff}

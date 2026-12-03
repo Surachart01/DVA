@@ -9,6 +9,9 @@ if args.extra_package_dir:
  sys.path.insert(0,args.extra_package_dir)
 import pandas as pd
 import plotly.graph_objects as go
+import base64, matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 project=Path(__file__).resolve().parents[1];root=project.parent
 base=root/'ชุดพร้อมสอน_31901-2012';public=project/'public/ชุดเรียน';examples=base/'ตัวอย่างบทเรียน'
 examples.mkdir(exist_ok=True)
@@ -33,6 +36,7 @@ def scalar(v):
  if isinstance(v,(str,int,float,bool)):return v
  return str(v)
 def output_md(output):
+ if output['kind']=='image':return 'ผลลัพธ์เป็นกราฟ (ภาพ) ไฟล์ `ตัวอย่าง/'+output['url'].rsplit('/',1)[-1]+'`\n'
  if output['kind']=='figure':return 'ผลลัพธ์เป็นกราฟแบบโต้ตอบ ตรวจเทียบใน Notebook ตัวอย่าง หรือเปิดไฟล์ `ตัวอย่าง/'+output['url'].rsplit('/',1)[-1]+'` ในชุดเรียนย้อนหลัง\n'
  if output['kind']=='table':
   return '| '+' | '.join(map(str,output['columns']))+' |\n| '+' | '.join(['---']*len(output['columns']))+' |\n'+''.join('| '+' | '.join(str(x).replace('|','\\|') for x in row)+' |\n' for row in output['rows'])
@@ -62,6 +66,15 @@ def figure_output(fig,week,i):
  if js.exists() and not (public_examples/js.name).exists():shutil.copy2(js,public_examples/js.name)
  return {'kind':'figure','title':f'แผนภูมิจากคำสั่งขั้นตอนที่ {i}','url':'ชุดเรียน/ตัวอย่าง/'+name,'note':'แผนภูมินี้สร้างจากชุดข้อมูลเดียวกัน สามารถเปรียบเทียบผลลัพธ์กับในไฟล์ Notebook ได้'}, {'application/vnd.plotly.v1+json':json.loads(fig.to_json()),'text/plain':'แผนภูมิ Plotly จากชุดข้อมูลฝึกปฏิบัติ','text/html':fig.to_html(full_html=False,include_plotlyjs='cdn',config={'responsive':True})}
 
+def image_output(fig,week,i):
+ # matplotlib charts (plt.show()) become a PNG shown on the check slide.
+ name=f'W{week:02}_ขั้น{i:02}.png';path=examples/name
+ fig.savefig(path,dpi=110,bbox_inches='tight',facecolor='white')
+ public_examples=public/'ตัวอย่าง';public_examples.mkdir(parents=True,exist_ok=True)
+ shutil.copy2(path,public_examples/name)
+ png=base64.b64encode(path.read_bytes()).decode()
+ return {'kind':'image','title':f'กราฟจากคำสั่งขั้นตอนที่ {i}','url':'ชุดเรียน/ตัวอย่าง/'+name,'note':'กราฟนี้สร้างจากการรันคำสั่งจริงกับชุดข้อมูลเดียวกัน กราฟใน Colab ของผู้เรียนควรมีลักษณะเหมือนกัน (สีอาจต่างกันเล็กน้อย)'}, {'image/png':png,'text/plain':'<Figure>'}
+
 def clean_repr(val):
  if hasattr(val,'item') and not isinstance(val,(pd.Series,pd.DataFrame)):
   try:return repr(val.item())
@@ -72,7 +85,7 @@ def clean_repr(val):
 
 def evaluate(code,namespace,week,i):
  tree=ast.parse(code);last=tree.body[-1];printed=io.StringIO();shown=[];value=None
- original_show=go.Figure.show
+ original_show=go.Figure.show;original_plt_show=plt.show;plt.close('all');plt.show=lambda *a,**k:None
  go.Figure.show=lambda self,*a,**k:shown.append(go.Figure(self))
  try:
   with contextlib.redirect_stdout(printed):
@@ -80,9 +93,13 @@ def evaluate(code,namespace,week,i):
     if len(tree.body)>1:exec(compile(ast.Module(body=tree.body[:-1],type_ignores=[]),'<lesson>','exec'),namespace)
     value=eval(compile(ast.Expression(last.value),'<lesson>','eval'),namespace)
    else:exec(compile(tree,'<lesson>','exec'),namespace)
- finally:go.Figure.show=original_show
+ finally:go.Figure.show=original_show;plt.show=original_plt_show
+ mpl_fig=plt.gcf() if plt.get_fignums() else None
  text=printed.getvalue();nb_outputs=[]
- if shown or isinstance(value,go.Figure):
+ if mpl_fig is not None:
+  preview,data=image_output(mpl_fig,week,i);plt.close('all')
+  nb_outputs.append({'output_type':'display_data','metadata':{},'data':data})
+ elif shown or isinstance(value,go.Figure):
   fig=shown[-1] if shown else value
   preview,data=figure_output(fig,week,i)
   if shown:nb_outputs.append({'output_type':'display_data','metadata':{},'data':data})
@@ -163,7 +180,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
  concepts={day:[content(week,f'concept-{day}-{i}',c['title'],c['items'],day,**mod(c)) for i,c in enumerate(spec['concepts']) if c['day']==day and not c.get('beforeStep')] for day in (0,1)}
  placed={}
  for i,c in enumerate(spec['concepts']):
-  if c.get('beforeStep'):placed.setdefault(c['beforeStep'],[]).append(content(week,f'concept-{c["day"]}-{i}',c['title'],c['items'],c['day'],**mod(c)))
+  if c.get('beforeStep'):placed.setdefault(c['beforeStep'],[]).append(content(week,f'concept-{c["day"]}-{i}',c['title'],c['items'],c['day'],**dl(c),**mod(c)))
  if week==2:
   slides.append({'id':'w2-warmup','type':'warmup-drill','title':'ส่วนที่ 1: แบบฝึกหัดทบทวนก่อนเรียน (ทบทวนการสำรวจและวิเคราะห์ข้อมูล 9 ข้อ · เวลา 30 นาที)','teachingDays':[0],'speakerNotes':'ให้ผู้เรียนเปิด Google Colab เขียนคำสั่งวิเคราะห์สำรวจข้อมูลทั้ง 9 ข้อด้วยตนเอง แล้วบันทึกผลลงในใบงาน Google Docs เมื่อครบเวลาแล้วผู้สอนจึงสรุปผลการวิเคราะห์ร่วมกัน'})
  slides.extend(concepts[0])
