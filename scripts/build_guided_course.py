@@ -130,7 +130,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
  spec=json.loads(spec_file.read_text());week=spec['week']
  if args.weeks and week not in args.weeks:continue
  tag=f'W{week:02}';old=deck[week-1]
- assert week not in (1,8,14,15)
+ assert week not in (1,14,15)
  assert spec['steps'] and all(s['day'] in (0,1) and s['parts'] for s in spec['steps'])
  for f in spec['files']:assert (base/'ชุดข้อมูล'/f).exists(),f
  folder=base/f'เรียนย้อนหลัง_สัปดาห์{week:02}';folder.mkdir(exist_ok=True)

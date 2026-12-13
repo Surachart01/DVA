@@ -11,6 +11,8 @@ import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4Thursday
 const lessonSchedule = [
  {from:'2026-11-25', visible:{week:6, day:1}, start:{week:6, day:0}}, // Mon 30 Nov: all of week 6 (steps 1–19) in one 180-minute class
  {from:'2026-12-01', visible:{week:7, day:1}, start:{week:7, day:0}}, // Thu 3 Dec onward: week 7
+ {from:'2026-12-08', visible:{week:8, day:0}, start:{week:8, day:0}}, // Mon 14 Dec: midterm review with the mock exam data
+ {from:'2026-12-15', visible:{week:8, day:1}, start:{week:8, day:1}}, // Thu 17 Dec: midterm exam instructions (no questions or answers on the web)
 ];
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const lessonToday = import.meta.env.VITE_PREVIEW_DATE || localDate();
