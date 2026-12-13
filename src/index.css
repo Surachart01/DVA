@@ -620,3 +620,6 @@ body,.teaching-app{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 @media(prefers-reduced-motion:reduce){.tm-scene,.tm-table tbody tr,.tm-table .tm-new{animation:none}}
 
 .lesson-chart{display:block;max-width:100%;max-height:560px;height:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+/* Data preview on lesson pages: every row of each file, scrollable, side by side */
+.data-preview{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:0 0 22px}.data-preview-scroll{max-height:330px;overflow:auto;border-radius:8px;flex:0 1 auto;max-width:100%}.data-preview .tm-table{overflow:visible}.data-preview .tm-table figcaption{position:sticky;top:0;z-index:2}.data-preview .tm-table thead th{position:sticky;top:29px;z-index:1;background:#f7f9fb;box-shadow:0 1px 0 var(--line-strong)}.data-preview .tm-table tbody tr{animation:none}

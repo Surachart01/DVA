@@ -52,6 +52,12 @@ function MiniTable({t}){
   <tbody>{t.rows.map((r,ri)=><tr key={ri} className={marks[ri]?'tm-row-'+marks[ri]:''} style={{'--i':ri}}>{r.map((v,ci)=>{const c=t.cols[ci];const cm=cellMarks[ri+':'+ci];return <td key={ci} className={(newCols.includes(c)?'tm-new ':'')+((t.focus||[]).includes(c)?'tm-focus ':'')+(cm?'tm-cell-'+cm:'')}>{v}</td>})}</tr>)}</tbody></table>}
  </figure>
 }
+function DataPreview({tables}){
+ if(!tables?.length)return null;
+ return <section className="data-preview" aria-label="แสดงข้อมูลตัวอย่าง">
+  {tables.map(t=><div key={t.name} className="data-preview-scroll" tabIndex={0}><MiniTable t={t}/></div>)}
+ </section>
+}
 function TableMotion({config,revealed}){
  const[active,setActive]=useState(0);const[playing,setPlaying]=useState(false);
  const steps=config.steps;const cur=steps[active];const locked=cur.afterReveal&&!revealed;
@@ -766,6 +772,7 @@ function InteractiveContentSlide({slide,doneMap,onToggleDone}){
    <span className="title-tile is-large" aria-hidden="true"><small>ส่วนที่</small><b>{opener[1]}</b></span>
    <div><h1><span className="sr-only">ส่วนที่ {opener[1]}: </span>{opener[2]}</h1>{opener[3]&&<p className="section-opener-steps">{opener[3]}</p>}</div>
   </header>:<h1>{slide.title}</h1>}
+  <DataPreview tables={slide.preview}/>
   <ol className={'topic-board'+(hasLead?' has-lead':'')+(ordered?' is-ordered':'')}>
    {items.map(({heading,body,time},i)=>(
     <li key={i} className={'topic-item'+(activeCard===i?' is-focused':'')+(hasLead&&i===0?' is-lead':'')}>

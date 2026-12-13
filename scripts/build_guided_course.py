@@ -57,6 +57,15 @@ def shape_summary(files):
     df=pd.read_excel(book,sheet_name=name);result.append(f'ไฟล์ {f} (ชีต {name}): จำนวน {len(df)} แถว {len(df.columns)} คอลัมน์ ได้แก่ '+', '.join(df.columns))
  return result
 
+def data_preview(files,dtypes=None):
+ """Rows of each CSV exactly as pandas shows them, for a data preview on a lesson page."""
+ tables=[]
+ for f in files:
+  df=pd.read_csv(base/'ชุดข้อมูล'/f,dtype=(dtypes or {}).get(f))
+  rows=[['NaN' if pd.isna(v) else str(v) for v in r] for r in df.itertuples(index=False)]
+  tables.append({'name':f,'note':f'{len(df)} แถว · {len(df.columns)} คอลัมน์','cols':list(df.columns),'rows':rows})
+ return tables
+
 def figure_output(fig,week,i):
  name=f'W{week:02}_ขั้น{i:02}.html';path=examples/name
  fig.write_html(path,include_plotlyjs='directory',config={'responsive':True})
@@ -175,7 +184,8 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
  # Optional spec keys: intro (replaces default opening slides), concept beforeStep/module (section intro before a step), closing, modules.
  mod=lambda x:{'module':x['module']} if x.get('module') else {}
  dl=lambda x:{'downloads':x['downloads'] if isinstance(x['downloads'],list) else downloads(m_files,week)} if x.get('downloads') else {}
- if spec.get('intro'):slides=[content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x)) for x in spec['intro']]
+ pv=lambda x:{'preview':data_preview(x['preview'],x.get('previewDtypes'))} if x.get('preview') else {}
+ if spec.get('intro'):slides=[content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x)) for x in spec['intro']]
  custom_day1_intro=any(x.get('day',0)==1 for x in spec.get('intro',[]))
  concepts={day:[content(week,f'concept-{day}-{i}',c['title'],c['items'],day,**mod(c)) for i,c in enumerate(spec['concepts']) if c['day']==day and not c.get('beforeStep')] for day in (0,1)}
  placed={}
@@ -380,7 +390,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
   ]
  if spec.get('summary'):summary.update(title=spec['summary']['title'],items=spec['summary']['items'])
  slides.append(summary)
- for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x)))
+ for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x)))
  if spec.get('modules'):
   old['modules']=spec['modules']
   for day in (0,1):
