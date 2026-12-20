@@ -16,6 +16,7 @@ const lessonSchedule = [
  {from:'2026-12-01', visible:{week:7, day:1}, start:{week:7, day:0}}, // Thu 3 Dec onward: week 7
  {from:'2026-12-08', visible:{week:8, day:0}, start:{week:8, day:0}}, // Mon 14 Dec: midterm review with the mock exam data
  {from:'2026-12-15', visible:{week:8, day:1}, start:{week:8, day:1}}, // Thu 17 Dec: midterm exam instructions (no questions or answers on the web)
+ {from:'2026-12-18', visible:{week:9, day:0}, start:{week:9, day:0}}, // Mon 21 Dec: week 10 (time series) steps 1–17 and end-of-class exercise
 ];
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const lessonToday = import.meta.env.VITE_PREVIEW_DATE || localDate();
