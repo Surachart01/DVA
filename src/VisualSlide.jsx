@@ -1,8 +1,8 @@
 import React from 'react';
-import { Store, Receipt, CalendarDays, TrendingUp, Repeat, CloudRain, Layers, Sigma, Hash, ArrowDownUp, CalendarX, Copy, ChartLine, ChartColumn, Thermometer, Zap, Users, ShoppingBag, MessageCircle, TriangleAlert, Orbit, Waves, Calculator, Target, Coffee, CircleCheck, CircleX, Telescope, Clock, Eye, Lightbulb, ArrowRight, Divide, Gauge, Ruler, Scan, CircleHelp } from 'lucide-react';
+import { Store, Receipt, CalendarDays, TrendingUp, Repeat, CloudRain, Layers, Sigma, Hash, ArrowDownUp, CalendarX, Copy, ChartLine, ChartColumn, Thermometer, Zap, Users, ShoppingBag, MessageCircle, TriangleAlert, Orbit, Waves, Calculator, Target, Coffee, CircleCheck, CircleX, Telescope, Clock, Eye, Lightbulb, ArrowRight, Divide, Gauge, Ruler, Scan, CircleHelp, Smartphone } from 'lucide-react';
 
 // Picture-style content slides: a lesson spec gives `visual: [blocks]` and this draws them.
-const ICONS = { Store, Receipt, CalendarDays, TrendingUp, Repeat, CloudRain, Layers, Sigma, Hash, ArrowDownUp, CalendarX, Copy, ChartLine, ChartColumn, Thermometer, Zap, Users, ShoppingBag, MessageCircle, TriangleAlert, Orbit, Waves, Calculator, Target, Coffee, CircleCheck, CircleX, Telescope, Clock, Eye, Lightbulb, Divide, Gauge, Ruler, Scan, CircleHelp };
+const ICONS = { Store, Receipt, CalendarDays, TrendingUp, Repeat, CloudRain, Layers, Sigma, Hash, ArrowDownUp, CalendarX, Copy, ChartLine, ChartColumn, Thermometer, Zap, Users, ShoppingBag, MessageCircle, TriangleAlert, Orbit, Waves, Calculator, Target, Coffee, CircleCheck, CircleX, Telescope, Clock, Eye, Lightbulb, Divide, Gauge, Ruler, Scan, CircleHelp, Smartphone };
 const Icon = ({ name, size = 26 }) => { const C = ICONS[name]; return C ? <C size={size} strokeWidth={1.9} aria-hidden="true" /> : null; };
 const tone = t => 'vs-tone-' + (t || 'brand');
 
