@@ -185,12 +185,14 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
  mod=lambda x:{'module':x['module']} if x.get('module') else {}
  dl=lambda x:{'downloads':x['downloads'] if isinstance(x['downloads'],list) else downloads(m_files,week)} if x.get('downloads') else {}
  pv=lambda x:{'preview':data_preview(x['preview'],x.get('previewDtypes'))} if x.get('preview') else {}
- if spec.get('intro'):slides=[content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x)) for x in spec['intro']]
+ # Content slides may also carry ready-made mini tables, a picture or table animation, and a teaching note.
+ ex=lambda x:{**({'preview':x['tables']} if x.get('tables') else {}),**({'output':x['output']} if x.get('output') else {}),**({'motion':x['motion']} if x.get('motion') else {}),**({'speakerNotes':x['notes']} if x.get('notes') else {})}
+ if spec.get('intro'):slides=[content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x),**ex(x)) for x in spec['intro']]
  custom_day1_intro=any(x.get('day',0)==1 for x in spec.get('intro',[]))
  concepts={day:[content(week,f'concept-{day}-{i}',c['title'],c['items'],day,**mod(c)) for i,c in enumerate(spec['concepts']) if c['day']==day and not c.get('beforeStep')] for day in (0,1)}
  placed={}
  for i,c in enumerate(spec['concepts']):
-  if c.get('beforeStep'):placed.setdefault(c['beforeStep'],[]).append(content(week,f'concept-{c["day"]}-{i}',c['title'],c['items'],c['day'],**dl(c),**mod(c)))
+  if c.get('beforeStep'):placed.setdefault(c['beforeStep'],[]).append(content(week,f'concept-{c["day"]}-{i}',c['title'],c['items'],c['day'],**dl(c),**mod(c),**ex(c)))
  if week==2:
   slides.append({'id':'w2-warmup','type':'warmup-drill','title':'ส่วนที่ 1: แบบฝึกหัดทบทวนก่อนเรียน (ทบทวนการสำรวจและวิเคราะห์ข้อมูล 9 ข้อ · เวลา 30 นาที)','teachingDays':[0],'speakerNotes':'ให้ผู้เรียนเปิด Google Colab เขียนคำสั่งวิเคราะห์สำรวจข้อมูลทั้ง 9 ข้อด้วยตนเอง แล้วบันทึกผลลงในใบงาน Google Docs เมื่อครบเวลาแล้วผู้สอนจึงสรุปผลการวิเคราะห์ร่วมกัน'})
  slides.extend(concepts[0])
@@ -390,7 +392,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
   ]
  if spec.get('summary'):summary.update(title=spec['summary']['title'],items=spec['summary']['items'])
  slides.append(summary)
- for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x)))
+ for x in spec.get('closing',[]):slides.append(content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x),**ex(x)))
  if spec.get('modules'):
   old['modules']=spec['modules']
   for day in (0,1):

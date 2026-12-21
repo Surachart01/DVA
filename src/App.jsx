@@ -792,6 +792,7 @@ function InteractiveContentSlide({slide,doneMap,onToggleDone}){
   <LessonDownloads files={slide.downloads}/>
   <LessonOutput output={slide.output}/>
   {slide.animation&&<StepMotion config={slide.animation}/>}
+  {slide.motion&&<TableMotion config={slide.motion} revealed/>}
  </>;
 }
 function InteractiveStepStudio({slide,pairSlide,onSwitchTab,doneMap,onToggleDone,projecting}){
