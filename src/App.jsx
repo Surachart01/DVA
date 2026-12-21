@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Menu, ChevronLeft, ChevronRight, Maximize, Minimize, Download, X, RotateCcw, BookOpen, FlaskConical, FileText, ArrowRight, Copy, Check, CheckCircle2, Circle, Code2, Eye, Sparkles, Compass, TriangleAlert, CircleHelp, Lightbulb, Keyboard } from 'lucide-react';
 import { teachingDeck } from './teachingDeck';
 import { sessionsFor } from './teachingSessions';
+import { VisualSlide } from './VisualSlide';
 import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4ThursdayAssignmentDemo } from './W4ThursdayGameModule';
 
 // Limit the classroom view while retaining the complete course source.
@@ -770,6 +771,11 @@ function InteractiveContentSlide({slide,doneMap,onToggleDone}){
  const ordered=!items.some(x=>/^(ขั้นที่|ช่วงที่|หลักการที่|งานที่|ข้อที่|ส่วนที่)\s*\d/.test(x.heading??''));
  const hasLead=items.length>=3&&items.length%2===1;
  const opener=slide.title?.match(/^ส่วนที่\s*(\d+)\s*:\s*(.+?)(?:\s*\((ขั้นตอนที่[^)]*)\))?$/);
+ const header=opener?<header className="section-opener">
+   <span className="title-tile is-large" aria-hidden="true"><small>ส่วนที่</small><b>{opener[1]}</b></span>
+   <div><h1><span className="sr-only">ส่วนที่ {opener[1]}: </span>{opener[2]}</h1>{opener[3]&&<p className="section-opener-steps">{opener[3]}</p>}</div>
+  </header>:null;
+ if(slide.visual)return <VisualSlide slide={slide} header={header} slots={{motion:slide.motion?<TableMotion config={slide.motion} revealed/>:null,tables:<DataPreview tables={slide.preview}/>}}/>;
  return <>
   {opener?<header className="section-opener">
    <span className="title-tile is-large" aria-hidden="true"><small>ส่วนที่</small><b>{opener[1]}</b></span>

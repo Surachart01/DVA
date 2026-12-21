@@ -186,7 +186,7 @@ for spec_file in sorted((project/'lesson-specs').glob('week[0-9][0-9].json')):
  dl=lambda x:{'downloads':x['downloads'] if isinstance(x['downloads'],list) else downloads(m_files,week)} if x.get('downloads') else {}
  pv=lambda x:{'preview':data_preview(x['preview'],x.get('previewDtypes'))} if x.get('preview') else {}
  # Content slides may also carry ready-made mini tables, a picture or table animation, and a teaching note.
- ex=lambda x:{**({'preview':x['tables']} if x.get('tables') else {}),**({'output':x['output']} if x.get('output') else {}),**({'motion':x['motion']} if x.get('motion') else {}),**({'speakerNotes':x['notes']} if x.get('notes') else {})}
+ ex=lambda x:{**({'preview':x['tables']} if x.get('tables') else {}),**({'output':x['output']} if x.get('output') else {}),**({'motion':x['motion']} if x.get('motion') else {}),**({'speakerNotes':x['notes']} if x.get('notes') else {}),**({'visual':x['visual']} if x.get('visual') else {}),**({'kicker':x['kicker']} if x.get('kicker') else {})}
  if spec.get('intro'):slides=[content(week,x['id'],x['title'],x['items'],x.get('day',0),**dl(x),**mod(x),**pv(x),**ex(x)) for x in spec['intro']]
  custom_day1_intro=any(x.get('day',0)==1 for x in spec.get('intro',[]))
  concepts={day:[content(week,f'concept-{day}-{i}',c['title'],c['items'],day,**mod(c)) for i,c in enumerate(spec['concepts']) if c['day']==day and not c.get('beforeStep')] for day in (0,1)}
