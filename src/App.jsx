@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Menu, ChevronLeft, ChevronRight, Maximize, Minimize, Download, X, RotateCcw, BookOpen, FlaskConical, FileText, ArrowRight, Copy, Check, CheckCircle2, Circle, Code2, Eye, Sparkles, Compass, TriangleAlert, CircleHelp, Lightbulb, Keyboard } from 'lucide-react';
-import { teachingDeck } from './teachingDeck';
+import { teachingDeck as fullDeck } from './teachingDeck';
 import { sessionsFor } from './teachingSessions';
 import { VisualSlide } from './VisualSlide';
 import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4ThursdayAssignmentDemo } from './W4ThursdayGameModule';
@@ -11,13 +11,18 @@ import { W4SyntaxVisualizerDemo, W4FunctionLabDemo, W4PandasGameDemo, W4Thursday
 // Preview another date locally with: VITE_PREVIEW_DATE=2026-11-30 npm run dev
 // 7 and 10 Dec 2026 were holidays, so the calendar skipped a week: from the midterm on,
 // the week shown to learners is one more than the internal week number (files stay W08, W09, ...).
-const displayWeek = week => week>=8 ? week+1 : week;
+// Week 13 (Data Storytelling) was cut in Dec 2026 because the college closed until 11 Jan 2027,
+// so weeks 14–15 keep their own numbers and the course again ends at week 15.
+const REMOVED_WEEKS = [13];
+const teachingDeck = fullDeck.filter(w=>!REMOVED_WEEKS.includes(w.week));
+const displayWeek = week => week>=8 && week<13 ? week+1 : week;
 const lessonSchedule = [
  {from:'2026-11-25', visible:{week:6, day:1}, start:{week:6, day:0}}, // Mon 30 Nov: all of week 6 (steps 1–19) in one 180-minute class
  {from:'2026-12-01', visible:{week:7, day:1}, start:{week:7, day:0}}, // Thu 3 Dec onward: week 7
  {from:'2026-12-08', visible:{week:8, day:0}, start:{week:8, day:0}}, // Mon 14 Dec: midterm review with the mock exam data
  {from:'2026-12-15', visible:{week:8, day:1}, start:{week:8, day:1}}, // Thu 17 Dec: midterm exam instructions (no questions or answers on the web)
  {from:'2026-12-18', visible:{week:9, day:0}, start:{week:9, day:0}}, // Mon 21 Dec: week 10 (time series) steps 1–17 and end-of-class exercise
+ {from:'2027-01-08', visible:{week:9, day:1}, start:{week:9, day:1}}, // No class 24 Dec, college closed to 11 Jan: open week 10 Thursday (steps 18–21) for the first class back
 ];
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const lessonToday = import.meta.env.VITE_PREVIEW_DATE || localDate();
@@ -26,7 +31,9 @@ const visibleLesson = currentLesson.visible;
 const startLesson = currentLesson.start;
 const unitNames={1:'พื้นฐานและการปฐมนิเทศรายวิชา',2:'การนำเข้าข้อมูลและการจัดเตรียมข้อมูล',3:'การทำความสะอาดข้อมูลขั้นประยุกต์',4:'แบบจำลองข้อมูล (Data Model)',5:'การสร้างภาพข้อมูล (Visualization)',6:'การเล่าเรื่องด้วยข้อมูลและการนำเสนอ (Data Storytelling)',7:'โครงงานบูรณาการ',8:'การสอบและประเมินผล'};
 // The exam group (8) is not a learning unit, so it is shown without a unit number.
-const unitLabel=(unit,withName=true)=>unit===8?unitNames[8]:`หน่วยที่ ${unit}`+(withName?`: ${unitNames[unit]}`:'');
+// Unit 6 (Data Storytelling) is taught no more, so the project unit (7) is shown as unit 6.
+const unitNumber=unit=>unit===7?6:unit;
+const unitLabel=(unit,withName=true)=>unit===8?unitNames[8]:`หน่วยที่ ${unitNumber(unit)}`+(withName?`: ${unitNames[unit]}`:'');
 const healthRows=[{id:'S01',age:20,gpa:3.2},{id:'S02',age:19,gpa:null},{id:'S03',age:150,gpa:4.75},{id:'S04',age:null,gpa:2.8},{id:'S05',age:21,gpa:3.5},{id:'S05',age:21,gpa:3.5}];
 function QualityDemo(){
  const[check,setCheck]=useState('all');
